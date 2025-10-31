@@ -1,0 +1,202 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YouTube Downloader — UI By:AditoDesu</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#6ee7b7; --muted:#9aa4b2; --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; min-height:100vh; background:linear-gradient(180deg,#071029 0%, #071124 50%, #07182a 100%); color:#e6eef6; display:flex; align-items:center; justify-content:center; padding:32px}.container{width:100%; max-width:980px}
+.card{background:linear-gradient(180deg,var(--glass), var(--glass-2)); border-radius:18px; padding:28px; box-shadow: 0 8px 30px rgba(2,6,23,0.7); backdrop-filter: blur(8px); border:1px solid rgba(255,255,255,0.04)}
+
+header{display:flex; gap:16px; align-items:center}
+.logo{width:56px; height:56px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#0ea5a3 0%, #fff 100%); box-shadow:0 6px 20px rgba(124,58,237,0.18)}
+.logo svg{width:34px;height:34px}
+h1{margin:0;font-size:20px}
+p.lead{margin:4px 0 0;color:var(--muted); font-size:13px}
+
+form{margin-top:22px; display:grid; gap:12px}
+.row{display:flex; gap:12px}
+input[type="text"]{flex:1; padding:12px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.05); background:transparent; color:inherit; outline:none; font-size:14px}
+select{padding:12px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.05); background:transparent; color:inherit}
+button.primary{background:linear-gradient(90deg,#4ade80,#f00); color:#021024; border:none; padding:12px 16px; border-radius:10px; font-weight:600; cursor:pointer}
+button.ghost{background:transparent; border:1px solid rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px; color:var(--muted); cursor:pointer}
+
+.meta{display:flex; gap:12px; align-items:center; color:var(--muted); font-size:13px}
+.thumb{width:140px; border-radius:8px; overflow:hidden; flex-shrink:0; background:#071224; display:grid; place-items:center}
+.thumb img{display:block;width:100%; height:100%; object-fit:cover}
+
+.result{margin-top:18px; padding:14px; border-radius:12px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03)}
+.hidden{display:none}
+
+.links{display:flex; gap:8px; flex-wrap:wrap}
+.link{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); text-decoration:none; color:inherit}
+
+.small{font-size:12px; color:var(--muted)}
+
+footer{margin-top:16px; display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px}
+
+/* loader */
+.spinner{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,0.08);border-top-color:var(--accent); animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* responsive */
+@media (max-width:760px){.row{flex-direction:column}.thumb{width:100%; height:160px}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="logo" aria-hidden>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 5.5c0-1.1.9-2 2-2h6c1.1 0 2 .9 2 2v13c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-7" stroke="#fff" stroke-opacity="0.9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8l5 4-5 4V8z" fill="#021024" stroke="#fff" stroke-opacity="0.6" stroke-width="0.8"/></svg>
+        </div>
+        <div>
+          <h1>YouTube Downloader — UI By:AditoDesu</h1>
+          <p class="lead">Masukkan link YouTube, pilih format & kualitas, lalu tekan <strong>Download</strong>. (Ini hanya antarmuka — backend diperlukan.)</p>
+        </div>
+      </header><form id="dlForm" autocomplete="off">
+    <div class="row">
+      <input id="url" type="text" placeholder="Tempelkan URL YouTube (mis. https://www.youtube.com/watch?v=abc123)" required />
+      <select id="format" title="format">
+        <option value="mp4">MP4 (video)</option>
+        <option value="mp3">MP3 (audio)</option>
+        <option value="webm">WEBM (video)</option>
+      </select>
+      <select id="quality" title="quality">
+        <option value="best">Best available</option>
+        <option value="1080p">1080p</option>
+        <option value="720p">720p</option>
+        <option value="480p">480p</option>
+        <option value="360p">360p</option>
+      </select>
+      <button class="primary" type="submit">Download</button>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-top:8px; align-items:center;">
+      <div class="thumb" id="thumb">
+        <span class="small">Thumbnail preview</span>
+      </div>
+      <div style="flex:1">
+        <div class="meta" id="metaText">Masukkan URL untuk melihat metadata.</div>
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <button type="button" class="ghost" id="btnExtract">Ambil metadata</button>
+          <button type="button" class="ghost" id="btnCopy">Salin link</button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <div id="resultArea" class="result hidden"></div>
+
+  <footer>
+    <div class="small">Catatan: Halaman ini hanya antarmuka. Anda perlu implementasi backend yang memproses permintaan dan menyiapkan file download. Pastikan mematuhi YouTube Terms of Service.</div>
+    <div class="small">Made with ♥</div>
+  </footer>
+</div>
+
+  </div>  <script>
+    // Utility: extract youtube ID from URL
+    function extractYouTubeID(url){
+      if(!url) return null;
+      try{
+        // support many formats
+        const u = url.trim();
+        const vMatch = u.match(/[?&]v=([\w-]{8,})/) || u.match(/youtu\.be\/([\w-]{8,})/) || u.match(/youtube\.com\/embed\/([\w-]{8,})/);
+        return vMatch ? vMatch[1] : null;
+      }catch(e){return null}
+    }
+
+    const urlInput = document.getElementById('url');
+    const thumbEl = document.getElementById('thumb');
+    const metaText = document.getElementById('metaText');
+    const resultArea = document.getElementById('resultArea');
+    const form = document.getElementById('dlForm');
+
+    document.getElementById('btnExtract').addEventListener('click', ()=>{
+      const id = extractYouTubeID(urlInput.value);
+      if(!id){ alert('Tidak dapat mendeteksi ID YouTube. Pastikan URL benar.'); return; }
+      showPreview(id);
+      // Optionally we could query a backend to fetch title/duration. That must be implemented server-side.
+      metaText.textContent = 'Video ID: ' + id + ' — (Untuk judul/durasi, panggil backend Anda).';
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', ()=>{
+      const v = urlInput.value.trim();
+      if(!v) return alert('Tidak ada URL untuk disalin.');
+      navigator.clipboard?.writeText(v).then(()=>{ alert('Link disalin ke clipboard'); }).catch(()=>{ alert('Gagal menyalin.'); });
+    });
+
+    function showPreview(id){
+      thumbEl.innerHTML = '';
+      const img = document.createElement('img');
+      // YouTube thumbnail pattern (works for public videos)
+      img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      img.alt = 'thumbnail';
+      img.onload = ()=> thumbEl.appendChild(img);
+      img.onerror = ()=> { thumbEl.textContent = 'Preview tidak tersedia'; }
+    }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      resultArea.classList.add('hidden');
+      const url = urlInput.value.trim();
+      const id = extractYouTubeID(url);
+      if(!id){ alert('URL YouTube tidak valid'); return; }
+
+      const format = document.getElementById('format').value;
+      const quality = document.getElementById('quality').value;
+
+      // Show temporary loader
+      resultArea.innerHTML = '<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div>Memproses... (membutuhkan backend)</div></div>';
+      resultArea.classList.remove('hidden');
+
+      try{
+        // NOTE: This call is a placeholder. You MUST implement /api/download on your server.
+        const res = await fetch('/api/download', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({url, id, format, quality})
+        });
+
+        if(!res.ok){
+          const text = await res.text();
+          resultArea.innerHTML = '<div class="small">Kesalahan: ' + (text || res.statusText) + '</div>';
+          return;
+        }
+
+        const data = await res.json();
+        // Expecting backend to return something like: { success: true, downloads: [{label:'MP4 720p', url:'...'}], title: '...'}
+        if(!data || !data.downloads){ resultArea.innerHTML = '<div class="small">Respons backend tidak sesuai.</div>'; return; }
+
+        const title = data.title || ('Video ' + id);
+        const list = document.createElement('div');
+        list.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">${escapeHtml(title)}</div>`;
+        const links = document.createElement('div'); links.className = 'links';
+        data.downloads.forEach(d=>{
+          const a = document.createElement('a'); a.href = d.url; a.className='link'; a.rel='noopener'; a.target='_blank';
+          a.textContent = d.label + (d.filesize ? (' — ' + d.filesize) : '');
+          links.appendChild(a);
+        });
+        list.appendChild(links);
+        resultArea.innerHTML = '';
+        resultArea.appendChild(list);
+
+      }catch(err){
+        resultArea.innerHTML = '<div class="small">Terjadi kesalahan: ' + (err.message || err) + '</div>';
+      }
+
+    });
+
+    // small helper
+    function escapeHtml(s){ return String(s).replace(/[&<>\"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;'}[c]; }); }
+
+  </script></body>
+</html
